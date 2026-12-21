@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R5 | PCB contact experiment</title>
+<style>
+*{box-sizing:border-box}body{background:#101e28;color:#f5fafb;font:16px/1.5 system-ui;margin:0}main{max-width:700px;margin:auto;padding:5vw 22px}h1{font-size:clamp(28px,5vw,44px);line-height:1.1}small{letter-spacing:2px;color:#7de4c9}section{border:1px solid #43616d;padding:20px;background:#162e3a;border-radius:16px;margin:22px 0}button{background:#264857;color:white;border:1px solid #557680;padding:10px 14px;border-radius:9px;font:inherit;cursor:pointer;margin:3px}button:hover{background:#366479}label{display:block;padding:8px 0}input{accent-color:#6ce1c2}input[type=range]{width:100%}output{float:right;color:#83edd3;font-family:monospace}strong{font:700 30px monospace;color:#7de4c9}#stop{background:#ae3939}p{color:#bdd1da}
+</style>
+<main>
+<small>R5 / SOFTWARE EXPERIMENT</small>
+<h1>Can you trust this reading?</h1>
+<p>Change a sample, then disconnect a probe. All values are synthetic.</p>
+<button id="reset">Reset</button><button id="over">Overcurrent</button><button id="hot">Hotspot</button><button id="stop">Stop</button>
+<section>
+<label>Rail voltage <output id="mv"></output><input id="v" type="range" min="2600" max="4000" step="10" value="3300"></label>
+<label>Supply current <output id="ma"></output><input id="a" type="range" min="0" max="900" value="180"></label>
+<label>Peak temperature <output id="tc"></output><input id="t" type="range" min="20" max="100" value="38"></label>
+<label><input type="checkbox" id="probe" checked> Probe contact</label>
+<label><input type="checkbox" id="sensor" checked> Fresh sensor data</label>
+</section>
+<div role="status"><strong id="verdict"></strong><p id="why"></p></div>
+<p>Demo limits · 3140–3460 mV inclusive, up to 500 mA, below 65 °C. No hardware is connected. Stop stays latched until reset.</p>
+</main>
+<script id="logic">
+function evaluateSample({stop, contact, fresh, mv, ma, temp}) {
+  if (stop) return ['ABORT', 'Stop requested. Reset to clear the latch.'];
+  if (contact === false) return ['RESEAT', 'Check probe contact before judging the board.'];
+  if (contact !== true || fresh !== true || ![mv,ma,temp].every(Number.isFinite) || ma < 0 || mv < 0)
+    return ['INVALID', 'A measurement or its validity flag is missing or invalid.'];
+  if (ma > 500) return ['FAIL', 'Supply current exceeds 500 mA.'];
+  if (mv < 3140 || mv > 3460) return ['FAIL', 'Rail voltage is outside the demo band.'];
+  if (temp >= 65) return ['FAIL', 'Peak temperature reached the demo limit.'];
+  return ['PASS', 'All three readings are inside the demo limits.'];
+}
+</script>
+<script>
+const el = id => document.getElementById(id);
+let stopped = false;
+function update() {
+  const mv = +el('v').value, ma = +el('a').value, temp = +el('t').value;
+  el('mv').value = mv+' mV';
+  el('ma').value = ma+' mA';
+  el('tc').value = temp+' °C';
+  const [result, reason] = evaluateSample({stop:stopped, contact:el('probe').checked,
+    fresh:el('sensor').checked, mv, ma, temp});
+  el('verdict').textContent = result;
+  el('verdict').style.color = result === 'PASS' ? '#7de4c9' : '#ffc074';
+  el('why').textContent = reason;
+}
+document.oninput = update;
+el('over').onclick = () => { el('a').value = 720; update(); };
+el('hot').onclick = () => { el('t').value = 83; update(); };
+el('stop').onclick = () => { stopped = true; update(); };
+el('reset').onclick = () => {
+  stopped = false;
+  for (const input of document.querySelectorAll('input')) {
+    input.value = input.defaultValue;
+    input.checked = input.defaultChecked;
+  }
+  update();
+};
+update();
+</script>
+</html>
