@@ -4,7 +4,7 @@
 
 I build test tools for electronics and work on drone flight control. I’m looking for **internships in embedded firmware, hardware testing or robotics**.
 
-[![Connect on LinkedIn](https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/bhavesh-bosale-45100a397/)
+[![Connect on LinkedIn](https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/bhavesh-bhosale-45100a397/)
 
 [Download the PCB demo](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/archive/refs/heads/main.zip) · [View the source](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/lab.html) · [Inspect the tests](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/test.js)
 
