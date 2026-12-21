@@ -1,8 +1,8 @@
 # Bhavesh Bhosale
 
-**Electronics student at Government Polytechnic, Nashik · Class of 2028**
+**Diploma in Electronics and Telecommunication Engineering · Government Polytechnic, Nashik · Expected 2028**
 
-I build test tools for electronics and work on drone flight control. I’m looking for **internships in embedded firmware, hardware testing or robotics**.
+I build PCB test tools, debug I²C sensors on STM32 boards and tune drone controllers in ROS 2 simulations. I’m looking for **internships in embedded firmware, hardware testing or robotics**.
 
 [![Connect on LinkedIn](https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge)](https://www.linkedin.com/in/bhavesh-bhosale-45100a397/)
 
@@ -14,7 +14,7 @@ I build test tools for electronics and work on drone flight control. I’m looki
 | --- | --- | --- |
 | **R5 PCB tester** | Designed a probe fixture and modelled how the tester classifies unreliable readings | CAD fit checks and a runnable JavaScript simulation |
 | **STM32 sensor diagnostics** | Checked I²C addresses and chip identities separately | BMP280 identified on the bench, IMU detection unresolved |
-| **e-Yantra Khojo-Drone** | Worked on flight control and LQR tuning for Team 1863 | ROS 2 and MuJoCo simulation runs interrupted by stale position data |
+| **e-Yantra Khojo-Drone** | Worked on flight control and LQR tuning for Team 1863 | Traced interrupted waypoint runs in MuJoCo to stale marker updates |
 
 ## R5 PCB tester
 
@@ -50,5 +50,5 @@ Run `node test.js` with Node.js 18 or newer to check 18 decision cases and a seq
 **STM32 / Sensor bring-up**  
 My scanner found a BMP280 at `0x76` and read chip ID `0x58`. The IMU did not return a valid identity at either expected address. I keep the bus scan and the identity check separate so I can see exactly which step failed.
 
-**e-Yantra / Khojo-Drone**  
-My role on the team was flight control and LQR tuning in ROS 2 and MuJoCo. Some waypoint runs stopped when marker updates went stale. My next comparison is to plot marker age alongside tracking error before changing controller gains.
+**e-Yantra / Khojo-Drone · Flight control**  
+While tuning the linear quadratic regulator (LQR), I observed that some waypoint runs stopped when the controller lost fresh position data. To separate tracking problems from missing feedback, I plan to plot the time since the last marker update alongside the distance to the target waypoint.
