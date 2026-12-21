@@ -9,12 +9,12 @@
 <main>
 <small>R5 / SOFTWARE EXPERIMENT</small>
 <h1>Can you trust this reading?</h1>
-<p>Change a sample, then disconnect a probe. All values are synthetic.</p>
+<p>Choose a sample, then disconnect a probe. Presets change only the three readings. All values are synthetic.</p>
 <button id="reset">Reset</button><button id="over">Overcurrent</button><button id="hot">Hotspot</button><button id="stop">Stop</button>
 <section>
-<label>Rail voltage <output id="mv"></output><input id="v" type="range" min="2600" max="4000" step="10" value="3300"></label>
-<label>Supply current <output id="ma"></output><input id="a" type="range" min="0" max="900" value="180"></label>
-<label>Peak temperature <output id="tc"></output><input id="t" type="range" min="20" max="100" value="38"></label>
+<label for="v">Rail voltage <output for="v" id="mv"></output><input id="v" type="range" min="2600" max="4000" step="10" value="3300"></label>
+<label for="a">Supply current <output for="a" id="ma"></output><input id="a" type="range" min="0" max="900" value="180"></label>
+<label for="t">Peak temperature <output for="t" id="tc"></output><input id="t" type="range" min="20" max="100" value="38"></label>
 <label><input type="checkbox" id="probe" checked> Probe contact</label>
 <label><input type="checkbox" id="sensor" checked> Fresh sensor data</label>
 </section>
@@ -48,8 +48,14 @@ function update() {
   el('why').textContent = reason;
 }
 document.oninput = update;
-el('over').onclick = () => { el('a').value = 720; update(); };
-el('hot').onclick = () => { el('t').value = 83; update(); };
+function loadSample(mv, ma, temp) {
+  el('v').value = mv;
+  el('a').value = ma;
+  el('t').value = temp;
+  update();
+}
+el('over').onclick = () => loadSample(3300, 720, 38);
+el('hot').onclick = () => loadSample(3300, 180, 83);
 el('stop').onclick = () => { stopped = true; update(); };
 el('reset').onclick = () => {
   stopped = false;
