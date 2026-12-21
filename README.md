@@ -1,38 +1,39 @@
 # Bhavesh Bhosale
 
-**Electronics student · Government Polytechnic, Nashik**  
-Embedded systems / PCB diagnostics / UAV flight control
+**Electronics student at Government Polytechnic, Nashik · Class of 2028**
 
-I like the moment when a board answers on I²C but the part still doesn't work. It means I have a smaller question to solve.
+I build test tools for electronics and work on drone flight control. I’m looking for **internships in embedded firmware, hardware testing or robotics**.
 
-[Try the PCB experiment](#try-the-pcb-experiment) · [Read my bench notes](#bench-notes) · [Explore the test cases](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/test.js)
+[Download the PCB demo](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/archive/refs/heads/main.zip) · [View the source](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/lab.html) · [Inspect the tests](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/test.js)
 
-## Can a tester tell a bad contact from a bad board?
+## Selected work
 
-My **R5 PCB tester** pairs electrical checks with a moving thermal camera. A spring probe can miss its pad and make a good board look faulty. The first decision is whether the measurement can be trusted.
-
-| Observation | Verdict | Next action |
+| Project | My contribution | Evidence |
 | --- | --- | --- |
-| Probe contact lost | RESEAT | Refit the board and repeat the contact check |
-| Sensor data missing | INVALID | Check the measurement chain |
-| Valid readings outside limits | FAIL | Record the first failing measurement |
-| Stop requested | ABORT | End the run regardless of other readings |
+| **R5 PCB tester** | Designed a probe fixture and modelled how the tester classifies unreliable readings | CAD fit checks and a runnable JavaScript simulation |
+| **STM32 sensor diagnostics** | Checked I²C addresses and chip identities separately | BMP280 identified on the bench, IMU detection unresolved |
+| **e-Yantra Khojo-Drone** | Worked on flight control and LQR tuning for Team 1863 | ROS 2 and MuJoCo simulation runs interrupted by stale position data |
 
-### Try the PCB experiment
+## R5 PCB tester
 
-[Download the experiment as a ZIP](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/archive/refs/heads/main.zip), extract it and open [lab.html](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/blob/main/lab.html) in a browser. No board or dependencies required.
+A spring probe can miss its pad and make a good board look faulty. My design pairs electrical checks with a moving thermal camera. The software model asks whether the reading is trustworthy before it judges the board.
 
-1. Select **Overcurrent**. The sample exceeds 500 mA.
-2. Uncheck **Probe contact**. The verdict changes from FAIL to RESEAT because the measurement is unreliable.
-3. Press **Stop**. ABORT takes priority. Reset to start again.
+### Try the experiment
 
-Run the same decision logic against the regression cases with Node.js 18 or newer.
+Extract the [ZIP](https://github.com/bhaveshbhosale97-prog/bhaveshbhosale97-prog/archive/refs/heads/main.zip) and open `lab.html` in a browser. No installation or hardware is required.
 
-~~~sh
-node test.js
-~~~
+| Action | Expected result | Reason |
+| --- | --- | --- |
+| Open the demo | **PASS** | All readings are within the example limits |
+| Select **Overcurrent** | **FAIL** | 720 mA exceeds the 500 mA limit |
+| Select **Hotspot** | **FAIL** | Current returns to 180 mA and temperature rises to 83 °C |
+| Clear **Probe contact** | **RESEAT** | The probe may have missed the pad |
+| Restore contact and clear **Fresh sensor data** | **INVALID** | The readings are stale |
+| Press **Stop**, then switch presets | **ABORT** | Only **Reset** clears the stop request |
 
-This is a software model with synthetic inputs. It does not power a board or implement hardware protection. The thresholds are examples for this exercise.
+The demo uses synthetic data and illustrative thresholds. It cannot control or protect a physical board.
+
+Run `node test.js` with Node.js 18 or newer to check 18 decision cases and a sequence of control changes. The tests use the same JavaScript as the demo.
 
 ### Design notebook
 
@@ -49,7 +50,3 @@ My scanner found a BMP280 at `0x76` and read chip ID `0x58`. The IMU did not ret
 
 **e-Yantra / Khojo-Drone**  
 My role on the team was flight control and LQR tuning in ROS 2 and MuJoCo. Some waypoint runs stopped when marker updates went stale. My next comparison is to plot marker age alongside tracking error before changing controller gains.
-
----
-
-I use this notebook to separate what I measured, what I simulated and what I still need to test.
